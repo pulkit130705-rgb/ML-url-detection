@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | Cybersecurity Command Center</title>
+    <meta name="description"
+        content="Enterprise cybersecurity toolkit with real-time threat intelligence, URL scanning, IP lookup, and more.">
+    <link rel="stylesheet" href="styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js" defer></script>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-text">CYBERGUARD<span class="blink">_</span></div>
+        <div class="loader-sub">Initializing Secure Environment...</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+    <canvas id="cursor-trail"></canvas>
+
+    <!-- Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- App Shell -->
+    <div class="app-shell">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">CyberGuard<span class="accent">_</span></div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">COMMAND CENTER</div>
+                <ul>
+                    <li class="active" data-tool="dashboard"><span class="nav-ico">&#9632;</span> Dashboard</li>
+                    <li data-tool="url-scanner"><span class="nav-ico">&#128269;</span> URL Scanner</li>
+                    <li data-tool="password-analyzer"><span class="nav-ico">&#128274;</span> Password Analyzer</li>
+                    <li data-tool="ip-lookup"><span class="nav-ico">&#127760;</span> IP Lookup</li>
+                    <li data-tool="email-checker"><span class="nav-ico">&#9993;</span> Email Checker</li>
+                    <li data-tool="hash-checker"><span class="nav-ico">&#128196;</span> Hash Checker</li>
+                    <li data-tool="port-scanner"><span class="nav-ico">&#128268;</span> Port Scanner</li>
+                    <li data-tool="threat-feed"><span class="nav-ico">&#9888;</span> Threat Feed</li>
+                    <li data-tool="terminal"><span class="nav-ico">&#62;</span> Terminal</li>
+                </ul>
+                <div class="nav-label">LEARNING & RESOURCES</div>
+                <ul>
+                    <li data-tool="blog"><span class="nav-ico">&#128214;</span> Awareness & Blog</li>
+                </ul>
+                <div class="nav-label">ADVANCED TOOLS</div>
+                <ul>
+                    <li data-tool="whois"><span class="nav-ico">&#127758;</span> WHOIS Lookup</li>
+                    <li data-tool="ssl-checker"><span class="nav-ico">&#128274;</span> SSL Checker</li>
+                    <li data-tool="breach-checker"><span class="nav-ico">&#128165;</span> Breach Checker</li>
+                    <li data-tool="header-analyzer"><span class="nav-ico">&#128220;</span> Header Analyzer</li>
+                    <li data-tool="base64"><span class="nav-ico">&#128260;</span> Base64 Tool</li>
+                    <li data-tool="pass-generator"><span class="nav-ico">&#128273;</span> Password Gen</li>
+                    <li data-tool="hash-generator"><span class="nav-ico">&#128195;</span> Hash Generator</li>
+                    <li data-tool="browser-security"><span class="nav-ico">&#128187;</span> Browser Security</li>
+                    <li data-tool="network-monitor"><span class="nav-ico">&#128246;</span> Network Monitor</li>
+                    <li data-tool="file-analyzer"><span class="nav-ico">&#128193;</span> File Analyzer</li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-pill-sm"><span class="pulse-dot"></span> Systems Online</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+
+            <!-- ===== DASHBOARD ===== -->
+            <section class="tool-panel active" id="panel-dashboard">
+                <div class="panel-top">
+                    <h2>Command Center <span class="text-glow">Dashboard</span></h2>
+                </div>
+                <div class="metrics-row">
+                    <div class="metric-card glass">
+                        <div class="metric-icon safe-bg">&#9632;</div>
+                        <div class="metric-info">
+                            <div class="metric-label">Threats Blocked</div>
+                            <div class="metric-value" id="d-blocked">14,582</div>
+                        </div>
+                        <div class="metric-trend up">+12.4%</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon danger-bg">&#9888;</div>
+                        <div class="metric-info">
+                            <div class="metric-label">Active Threats</div>
+                            <div class="metric-value danger" id="d-threats">7</div>
+                        </div>
+                        <div class="metric-trend down">Live</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon info-bg">&#9673;</div>
+                        <div class="metric-info">
+                            <div class="metric-label">Scans Today</div>
+                            <div class="metric-value" id="d-scans">0</div>
+                        </div>
+                        <div class="metric-trend up">Active</div>
+                    </div>
+                    <div class="metric-card glass">
+                        <div class="metric-icon safe-bg">&#10003;</div>
+                        <div class="metric-info">
+                            <div class="metric-label">Security Score</div>
+                            <div class="metric-value" id="d-score">96%</div>
+                        </div>
+                        <div class="metric-trend up">+2.1%</div>
+                    </div>
+                </div>
+                <div class="panel-row">
+                    <div class="panel glass">
+                        <div class="panel-header">
+                            <h4>Network Activity</h4><span class="badge-live">LIVE</span>
+                        </div><canvas id="activity-chart" height="200"></canvas>
+                    </div>
+                    <div class="panel glass">
+                        <div class="panel-header">
+                            <h4>Recent Threat Feed</h4><span class="badge-live">LIVE</span>
+                        </div>
+                        <div class="mini-feed" id="mini-feed"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 1: URL SCANNER ===== -->
+            <section class="tool-panel" id="panel-url-scanner">
+                <div class="panel-top">
+                    <h2>URL Security <span class="text-glow">Scanner</span></h2>
+                    <p>Analyze URLs for phishing, malware, and suspicious patterns</p>
+                </div>
+                <div class="tool-input-group">
+                    <input type="text" id="url-input" placeholder="https://example.com" spellcheck="false">
+                    <button class="btn-primary" id="url-scan-btn">Scan URL</button>
+                </div>
+                <div class="result-panel glass" id="url-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Scan Results</h4><span class="result-badge" id="url-badge">—</span>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">URL</span><span class="result-val"
+                                id="url-r-url">—</span></div>
+                        <div class="result-row"><span class="result-label">Risk Score</span><span class="result-val"
+                                id="url-r-score">—</span></div>
+                        <div class="result-row"><span class="result-label">Status</span><span class="result-val"
+                                id="url-r-status">—</span></div>
+                        <div class="result-row"><span class="result-label">Analysis</span><span class="result-val"
+                                id="url-r-analysis">—</span></div>
+                        <div id="url-r-flags"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 2: PASSWORD ANALYZER ===== -->
+            <section class="tool-panel" id="panel-password-analyzer">
+                <div class="panel-top">
+                    <h2>Password <span class="text-glow">Analyzer</span></h2>
+                    <p>Check password strength using Dropbox's zxcvbn algorithm</p>
+                </div>
+                <div class="tool-input-group">
+                    <input type="password" id="pass-input" placeholder="Enter password to test...">
+                    <button class="btn-primary" id="pass-check-btn">Analyze</button>
+                </div>
+                <div class="result-panel glass" id="pass-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Strength Analysis</h4><span class="result-badge" id="pass-badge">—</span>
+                    </div>
+                    <div class="strength-bar-container">
+                        <div class="strength-bar" id="pass-bar"></div>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">Score</span><span class="result-val"
+                                id="pass-r-score">—</span></div>
+                        <div class="result-row"><span class="result-label">Strength</span><span class="result-val"
+                                id="pass-r-strength">—</span></div>
+                        <div class="result-row"><span class="result-label">Crack Time</span><span class="result-val"
+                                id="pass-r-crack">—</span></div>
+                        <div class="result-row"><span class="result-label">Suggestions</span><span class="result-val"
+                                id="pass-r-suggestions">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 3: IP LOOKUP ===== -->
+            <section class="tool-panel" id="panel-ip-lookup">
+                <div class="panel-top">
+                    <h2>IP Address <span class="text-glow">Intelligence</span></h2>
+                    <p>Look up geolocation and ISP info using ipapi.co</p>
+                </div>
+                <div class="tool-input-group">
+                    <input type="text" id="ip-input" placeholder="8.8.8.8" spellcheck="false">
+                    <button class="btn-primary" id="ip-lookup-btn">Lookup</button>
+                </div>
+                <div class="result-panel glass" id="ip-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>IP Intelligence Report</h4>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">IP Address</span><span class="result-val"
+                                id="ip-r-ip">—</span></div>
+                        <div class="result-row"><span class="result-label">Country</span><span class="result-val"
+                                id="ip-r-country">—</span></div>
+                        <div class="result-row"><span class="result-label">City</span><span class="result-val"
+                                id="ip-r-city">—</span></div>
+                        <div class="result-row"><span class="result-label">Region</span><span class="result-val"
+                                id="ip-r-region">—</span></div>
+                        <div class="result-row"><span class="result-label">ISP</span><span class="result-val"
+                                id="ip-r-isp">—</span></div>
+                        <div class="result-row"><span class="result-label">Organization</span><span class="result-val"
+                                id="ip-r-org">—</span></div>
+                        <div class="result-row"><span class="result-label">Timezone</span><span class="result-val"
+                                id="ip-r-tz">—</span></div>
+                        <div class="result-row"><span class="result-label">ASN</span><span class="result-val"
+                                id="ip-r-asn">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 4: EMAIL CHECKER ===== -->
+            <section class="tool-panel" id="panel-email-checker">
+                <div class="panel-top">
+                    <h2>Email Phishing <span class="text-glow">Checker</span></h2>
+                    <p>Detect suspicious email addresses and phishing patterns</p>
+                </div>
+                <div class="tool-input-group">
+                    <input type="email" id="email-input" placeholder="user@example.com" spellcheck="false">
+                    <button class="btn-primary" id="email-check-btn">Analyze</button>
+                </div>
+                <div class="result-panel glass" id="email-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Email Analysis</h4><span class="result-badge" id="email-badge">—</span>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">Email</span><span class="result-val"
+                                id="email-r-email">—</span></div>
+                        <div class="result-row"><span class="result-label">Domain</span><span class="result-val"
+                                id="email-r-domain">—</span></div>
+                        <div class="result-row"><span class="result-label">Risk Score</span><span class="result-val"
+                                id="email-r-score">—</span></div>
+                        <div class="result-row"><span class="result-label">Status</span><span class="result-val"
+                                id="email-r-status">—</span></div>
+                        <div class="result-row"><span class="result-label">Analysis</span><span class="result-val"
+                                id="email-r-analysis">—</span></div>
+                        <div id="email-r-flags"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 5: HASH CHECKER ===== -->
+            <section class="tool-panel" id="panel-hash-checker">
+                <div class="panel-top">
+                    <h2>File Hash <span class="text-glow">Checker</span></h2>
+                    <p>Validate and analyze MD5, SHA-1, and SHA-256 hashes</p>
+                </div>
+                <div class="tool-input-group">
+                    <input type="text" id="hash-input" placeholder="Enter MD5, SHA-1 or SHA-256 hash..."
+                        spellcheck="false">
+                    <button class="btn-primary" id="hash-check-btn">Check Hash</button>
+                </div>
+                <div class="result-panel glass" id="hash-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Hash Analysis</h4><span class="result-badge" id="hash-badge">—</span>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">Hash</span><span class="result-val mono"
+                                id="hash-r-hash">—</span></div>
+                        <div class="result-row"><span class="result-label">Type</span><span class="result-val"
+                                id="hash-r-type">—</span></div>
+                        <div class="result-row"><span class="result-label">Status</span><span class="result-val"
+                                id="hash-r-status">—</span></div>
+                        <div class="result-row"><span class="result-label">Analysis</span><span class="result-val"
+                                id="hash-r-analysis">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 6: PORT SCANNER ===== -->
+            <section class="tool-panel" id="panel-port-scanner">
+                <div class="panel-top">
+                    <h2>Port <span class="text-glow">Scanner</span></h2>
+                    <p>Simulate network port scanning (client-side simulation)</p>
+                </div>
+                <div class="tool-input-group">
+                    <input type="text" id="port-input" placeholder="Target host (e.g. 192.168.1.1)" spellcheck="false">
+                    <button class="btn-primary" id="port-scan-btn">Start Scan</button>
+                </div>
+                <div class="result-panel glass" id="port-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Port Scan Results</h4><span id="port-progress" class="result-badge">0%</span>
+                    </div>
+                    <div class="port-progress-bar">
+                        <div class="port-progress-fill" id="port-bar"></div>
+                    </div>
+                    <div class="result-body" id="port-list"></div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 7: THREAT FEED ===== -->
+            <section class="tool-panel" id="panel-threat-feed">
+                <div class="panel-top">
+                    <h2>Live Threat <span class="text-glow">Feed</span></h2>
+                    <p>Real-time simulated global threat intelligence stream</p>
+                </div>
+                <div class="feed-controls"><button class="btn-primary" id="feed-toggle">Pause Feed</button><span
+                        class="feed-counter">Events: <strong id="feed-count">0</strong></span></div>
+                <div class="threat-feed-list glass" id="threat-feed-list"></div>
+            </section>
+
+            <!-- ===== TOOL 8: TERMINAL ===== -->
+            <section class="tool-panel" id="panel-terminal">
+                <div class="panel-top">
+                    <h2>Cyber Command <span class="text-glow">Terminal</span></h2>
+                    <p>Execute reconnaissance and analysis commands</p>
+                </div>
+                <div class="console-frame glass">
+                    <div class="console-topbar">
+                        <div class="console-dots"><span></span><span></span><span></span></div>
+                        <div class="console-title">cyberguard@command ~ $</div>
+                    </div>
+                    <div class="console-body" id="console-output">
+                        <div class="console-response">[SYS] CyberGuard Terminal v2.0 initialized</div>
+                        <div class="console-response">[SYS] Type "help" for available commands</div>
+                    </div>
+                    <div class="console-input-row"><span class="prompt">$</span><input type="text" id="console-input"
+                            placeholder="Type a command..." autocomplete="off" spellcheck="false"></div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 9: WHOIS LOOKUP ===== -->
+            <section class="tool-panel" id="panel-whois">
+                <div class="panel-top">
+                    <h2>Domain <span class="text-glow">WHOIS</span> Lookup</h2>
+                    <p>Query domain registration and ownership details</p>
+                </div>
+                <div class="tool-input-group"><input type="text" id="whois-input" placeholder="example.com"
+                        spellcheck="false"><button class="btn-primary" id="whois-btn">Lookup</button></div>
+                <div class="result-panel glass" id="whois-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>WHOIS Record</h4>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">Domain</span><span class="result-val"
+                                id="whois-r-domain">—</span></div>
+                        <div class="result-row"><span class="result-label">Registrar</span><span class="result-val"
+                                id="whois-r-registrar">—</span></div>
+                        <div class="result-row"><span class="result-label">Created</span><span class="result-val"
+                                id="whois-r-created">—</span></div>
+                        <div class="result-row"><span class="result-label">Expires</span><span class="result-val"
+                                id="whois-r-expires">—</span></div>
+                        <div class="result-row"><span class="result-label">Name Servers</span><span class="result-val"
+                                id="whois-r-ns">—</span></div>
+                        <div class="result-row"><span class="result-label">Country</span><span class="result-val"
+                                id="whois-r-country">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 10: SSL CHECKER ===== -->
+            <section class="tool-panel" id="panel-ssl-checker">
+                <div class="panel-top">
+                    <h2>SSL Certificate <span class="text-glow">Checker</span></h2>
+                    <p>Verify HTTPS and certificate status of any website</p>
+                </div>
+                <div class="tool-input-group"><input type="text" id="ssl-input" placeholder="https://example.com"
+                        spellcheck="false"><button class="btn-primary" id="ssl-btn">Check SSL</button></div>
+                <div class="result-panel glass" id="ssl-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>SSL Analysis</h4><span class="result-badge" id="ssl-badge">—</span>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">URL</span><span class="result-val"
+                                id="ssl-r-url">—</span></div>
+                        <div class="result-row"><span class="result-label">Protocol</span><span class="result-val"
+                                id="ssl-r-protocol">—</span></div>
+                        <div class="result-row"><span class="result-label">Status</span><span class="result-val"
+                                id="ssl-r-status">—</span></div>
+                        <div class="result-row"><span class="result-label">Analysis</span><span class="result-val"
+                                id="ssl-r-analysis">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 11: BREACH CHECKER ===== -->
+            <section class="tool-panel" id="panel-breach-checker">
+                <div class="panel-top">
+                    <h2>Data Breach <span class="text-glow">Checker</span></h2>
+                    <p>Check if your email has been exposed in known data breaches</p>
+                </div>
+                <div class="tool-input-group"><input type="email" id="breach-input" placeholder="user@example.com"
+                        spellcheck="false"><button class="btn-primary" id="breach-btn">Check Breaches</button></div>
+                <div class="result-panel glass" id="breach-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Breach Report</h4><span class="result-badge" id="breach-badge">—</span>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">Email</span><span class="result-val"
+                                id="breach-r-email">—</span></div>
+                        <div class="result-row"><span class="result-label">Status</span><span class="result-val"
+                                id="breach-r-status">—</span></div>
+                        <div class="result-row"><span class="result-label">Breaches Found</span><span class="result-val"
+                                id="breach-r-count">—</span></div>
+                        <div class="result-row"><span class="result-label">Details</span><span class="result-val"
+                                id="breach-r-details">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 12: HEADER ANALYZER ===== -->
+            <section class="tool-panel" id="panel-header-analyzer">
+                <div class="panel-top">
+                    <h2>HTTP Header <span class="text-glow">Analyzer</span></h2>
+                    <p>Check security headers on any website</p>
+                </div>
+                <div class="tool-input-group"><input type="text" id="header-input" placeholder="https://example.com"
+                        spellcheck="false"><button class="btn-primary" id="header-btn">Analyze</button></div>
+                <div class="result-panel glass" id="header-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Security Headers</h4><span class="result-badge" id="header-badge">—</span>
+                    </div>
+                    <div class="result-body" id="header-list"></div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 13: BASE64 ===== -->
+            <section class="tool-panel" id="panel-base64">
+                <div class="panel-top">
+                    <h2>Base64 <span class="text-glow">Encoder/Decoder</span></h2>
+                    <p>Encode or decode Base64 strings — essential for security analysis</p>
+                </div>
+                <div class="b64-grid">
+                    <div class="b64-col"><label>Plain Text</label><textarea id="b64-plain" rows="6"
+                            placeholder="Enter text to encode..."></textarea><button class="btn-primary"
+                            id="b64-encode-btn">Encode &#8594;</button></div>
+                    <div class="b64-col"><label>Base64 Encoded</label><textarea id="b64-encoded" rows="6"
+                            placeholder="Enter Base64 to decode..."></textarea><button class="btn-primary"
+                            id="b64-decode-btn">&#8592; Decode</button></div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 14: PASSWORD GENERATOR ===== -->
+            <section class="tool-panel" id="panel-pass-generator">
+                <div class="panel-top">
+                    <h2>Secure Password <span class="text-glow">Generator</span></h2>
+                    <p>Generate cryptographically secure passwords using crypto.getRandomValues()</p>
+                </div>
+                <div class="gen-options">
+                    <div class="gen-row"><label>Length</label><input type="range" id="gen-length" min="8" max="64"
+                            value="20"><span id="gen-length-val">20</span></div>
+                    <div class="gen-row"><label><input type="checkbox" id="gen-upper" checked> Uppercase (A-Z)</label>
+                    </div>
+                    <div class="gen-row"><label><input type="checkbox" id="gen-lower" checked> Lowercase (a-z)</label>
+                    </div>
+                    <div class="gen-row"><label><input type="checkbox" id="gen-nums" checked> Numbers (0-9)</label>
+                    </div>
+                    <div class="gen-row"><label><input type="checkbox" id="gen-syms" checked> Symbols (!@#$...)</label>
+                    </div>
+                </div>
+                <button class="btn-primary" id="gen-btn" style="margin:.8rem 0">Generate Password</button>
+                <div class="gen-output glass" id="gen-output" style="display:none;"><code
+                        id="gen-password"></code><button class="btn-copy" id="gen-copy">Copy</button></div>
+            </section>
+
+            <!-- ===== TOOL 15: HASH GENERATOR ===== -->
+            <section class="tool-panel" id="panel-hash-generator">
+                <div class="panel-top">
+                    <h2>Secure Hash <span class="text-glow">Generator</span></h2>
+                    <p>Generate SHA-1, SHA-256, SHA-512 hashes using Web Crypto API</p>
+                </div>
+                <div class="tool-input-group"><input type="text" id="hashgen-input" placeholder="Enter text to hash..."
+                        spellcheck="false"><button class="btn-primary" id="hashgen-btn">Generate</button></div>
+                <div class="result-panel glass" id="hashgen-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Generated Hashes</h4>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">SHA-1</span><span class="result-val mono"
+                                id="hashgen-sha1">—</span></div>
+                        <div class="result-row"><span class="result-label">SHA-256</span><span class="result-val mono"
+                                id="hashgen-sha256">—</span></div>
+                        <div class="result-row"><span class="result-label">SHA-512</span><span class="result-val mono"
+                                id="hashgen-sha512">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 16: BROWSER SECURITY ===== -->
+            <section class="tool-panel" id="panel-browser-security">
+                <div class="panel-top">
+                    <h2>Browser Security <span class="text-glow">Analyzer</span></h2>
+                    <p>Analyze your current browser's security posture</p>
+                </div>
+                <button class="btn-primary" id="browser-btn" style="margin-bottom:1rem">Run Analysis</button>
+                <div class="result-panel glass" id="browser-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>Browser Security Report</h4><span class="result-badge" id="browser-badge">—</span>
+                    </div>
+                    <div class="result-body" id="browser-list"></div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 17: NETWORK MONITOR ===== -->
+            <section class="tool-panel" id="panel-network-monitor">
+                <div class="panel-top">
+                    <h2>Real-Time Network <span class="text-glow">Monitor</span></h2>
+                    <p>Monitor your browser's connectivity and network status</p>
+                </div>
+                <div class="net-status-grid">
+                    <div class="net-card glass">
+                        <div class="net-label">Connection</div>
+                        <div class="net-val" id="net-status">—</div>
+                    </div>
+                    <div class="net-card glass">
+                        <div class="net-label">Type</div>
+                        <div class="net-val" id="net-type">—</div>
+                    </div>
+                    <div class="net-card glass">
+                        <div class="net-label">Downlink</div>
+                        <div class="net-val" id="net-downlink">—</div>
+                    </div>
+                    <div class="net-card glass">
+                        <div class="net-label">RTT</div>
+                        <div class="net-val" id="net-rtt">—</div>
+                    </div>
+                </div>
+                <div class="result-panel glass" style="margin-top:1rem">
+                    <div class="panel-header">
+                        <h4>Connection Log</h4><span class="badge-live">LIVE</span>
+                    </div>
+                    <div class="net-log" id="net-log"></div>
+                </div>
+            </section>
+
+            <!-- ===== TOOL 18: FILE ANALYZER ===== -->
+            <section class="tool-panel" id="panel-file-analyzer">
+                <div class="panel-top">
+                    <h2>File Metadata <span class="text-glow">Analyzer</span></h2>
+                    <p>Analyze file properties locally — nothing is uploaded to any server</p>
+                </div>
+                <div class="file-drop glass" id="file-drop">
+                    <p>&#128193; Drop a file here or click to select</p><input type="file" id="file-input" hidden>
+                </div>
+                <div class="result-panel glass" id="file-result" style="display:none;">
+                    <div class="result-header">
+                        <h4>File Metadata</h4>
+                    </div>
+                    <div class="result-body">
+                        <div class="result-row"><span class="result-label">Name</span><span class="result-val"
+                                id="file-r-name">—</span></div>
+                        <div class="result-row"><span class="result-label">Size</span><span class="result-val"
+                                id="file-r-size">—</span></div>
+                        <div class="result-row"><span class="result-label">Type</span><span class="result-val"
+                                id="file-r-type">—</span></div>
+                        <div class="result-row"><span class="result-label">Last Modified</span><span class="result-val"
+                                id="file-r-modified">—</span></div>
+                        <div class="result-row"><span class="result-label">SHA-256</span><span class="result-val mono"
+                                id="file-r-hash">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== BLOG: AWARENESS & EDUCATION CENTER ===== -->
+            <section class="tool-panel" id="panel-blog">
+                <div class="panel-top">
+                    <h2>CyberGuard Awareness <span class="text-glow">Center</span></h2>
+                    <p>Learn how to protect yourself from cyber threats and master CyberGuard tools</p>
+                </div>
+                
+                <!-- Blog Search Bar -->
+                <div class="blog-search-container">
+                    <div class="tool-input-group" style="margin-bottom: 1.5rem;">
+                        <input type="text" id="blog-search-input" placeholder="Search cybersecurity topics..." spellcheck="false">
+                        <button class="btn-primary" id="blog-search-btn">Search</button>
+                    </div>
+                </div>
+
+                <!-- Blog Cards Grid -->
+                <div class="blog-grid" id="blog-grid">
+                    <!-- Blog cards will be inserted here by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Blog Modal -->
+            <div class="blog-modal" id="blog-modal">
+                <div class="blog-modal-content glass">
+                    <div class="blog-modal-header">
+                        <h2 id="modal-title"></h2>
+                        <button class="blog-modal-close" id="blog-modal-close">&times;</button>
+                    </div>
+                    <div class="blog-modal-body" id="modal-body"></div>
+                </div>
+            </div>
+
+            <!-- Loading Overlay (shown during tool operations) -->
+            <div class="tool-loading" id="tool-loading">
+                <div class="loader-ring sm"></div><span>Analyzing...</span>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
